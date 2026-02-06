@@ -1,0 +1,41 @@
+<%- include("partials/header") %>
+<link rel="stylesheet" href="/css/appointments.css">
+
+<div class="form-container">
+  <h2>Book an Appointment</h2>
+  <p class="subtitle">Schedule your visit with a doctor</p>
+  
+  <form action="/appointments/book" method="POST">
+    <div class="form-group">
+      <label for="doctorId">
+        <i class="fas fa-user-md"></i> Select Doctor
+      </label>
+      <select name="doctorId" id="doctorId" required>
+        <option value="">Choose a doctor...</option>
+        <% doctors.forEach(doctor => { %>
+          <option value="<%= doctor._id %>">Dr. <%= doctor.name %> - <%= doctor.specialization || "General" %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="appointment-date">
+        <i class="fas fa-calendar-alt"></i> Date
+      </label>
+      <input type="date" name="date" id="appointment-date" required>
+    </div>
+
+    <div class="form-group">
+      <label for="appointment-time">
+        <i class="fas fa-clock"></i> Time
+      </label>
+      <input type="time" name="time" id="appointment-time" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      <i class="fas fa-calendar-check"></i> Book Appointment
+    </button>
+  </form>
+</div>
+
+<%- include("partials/footer") %>

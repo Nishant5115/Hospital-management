@@ -1,0 +1,195 @@
+<%- include("partials/header") %>
+<link rel="stylesheet" href="/css/appointments.css">
+
+<div class="container">
+  <h2><i class="fas fa-prescription-bottle-alt"></i> Prescription Details</h2>
+
+  <div class="prescription-details-card">
+    <div class="prescription-header">
+      <div>
+        <h3>Patient: <%= prescription.patient.name %></h3>
+        <p class="patient-email"><%= prescription.patient.email %></p>
+      </div>
+      <span class="date-badge"><%= new Date(prescription.date).toLocaleDateString() %></span>
+    </div>
+
+    <div class="prescription-content">
+      <h4>Medications</h4>
+      <div class="medications-list">
+        <% prescription.medications.forEach((med, index) => { %>
+          <div class="medication-item">
+            <div class="med-number"><%= index + 1 %></div>
+            <div class="med-info">
+              <strong><%= med.name %></strong>
+              <div class="med-details">
+                <span><i class="fas fa-capsules"></i> <%= med.dosage %></span>
+                <span><i class="fas fa-clock"></i> <%= med.frequency %></span>
+                <span><i class="fas fa-calendar"></i> <%= med.duration %></span>
+              </div>
+              <% if (med.instructions) { %>
+                <p class="instructions"><i class="fas fa-info-circle"></i> <%= med.instructions %></p>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <% if (prescription.notes) { %>
+        <div class="prescription-notes">
+          <h4>Additional Notes</h4>
+          <p><%= prescription.notes %></p>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="prescription-actions">
+      <a href="/prescriptions" class="btn btn-outline">Back to Prescriptions</a>
+    </div>
+  </div>
+</div>
+
+<%- include("partials/footer") %>
+
+<style>
+.prescription-details-card {
+  max-width: 900px;
+  margin: 30px auto;
+  background: var(--white);
+  border-radius: var(--radius-md);
+  padding: 30px;
+  box-shadow: var(--shadow-md);
+}
+
+.prescription-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--primary-soft);
+  margin-bottom: 30px;
+}
+
+.prescription-header h3 {
+  margin: 0 0 4px 0;
+  color: var(--text-main);
+}
+
+.patient-email {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.prescription-content h4 {
+  color: var(--primary);
+  margin-bottom: 20px;
+  font-size: 1.2rem;
+}
+
+.medications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.medication-item {
+  display: flex;
+  gap: 16px;
+  background: var(--primary-soft);
+  padding: 20px;
+  border-radius: var(--radius-sm);
+  border-left: 4px solid var(--primary);
+}
+
+.med-number {
+  background: var(--primary);
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.med-info {
+  flex: 1;
+}
+
+.med-info strong {
+  display: block;
+  font-size: 1.1rem;
+  color: var(--text-main);
+  margin-bottom: 12px;
+}
+
+.med-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.med-details span {
+  background: var(--white);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.med-details i {
+  margin-right: 4px;
+  color: var(--primary);
+}
+
+.instructions {
+  margin: 12px 0 0 0;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  font-style: italic;
+  padding-left: 20px;
+}
+
+.prescription-notes {
+  padding-top: 20px;
+  border-top: 1px solid var(--primary-soft);
+}
+
+.prescription-notes h4 {
+  color: var(--primary);
+  margin-bottom: 12px;
+}
+
+.prescription-notes p {
+  margin: 0;
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+.prescription-actions {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid var(--primary-soft);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2px solid var(--primary);
+  color: var(--primary);
+  text-decoration: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  display: inline-block;
+  transition: 0.25s ease;
+}
+
+.btn-outline:hover {
+  background: var(--primary);
+  color: white;
+}
+</style>
+

@@ -1,0 +1,112 @@
+<%- include("partials/header") %>
+<link rel="stylesheet" href="/css/doctor.css">
+<link rel="stylesheet" href="/css/appointments.css">
+
+<div class="container doctor-profile">
+  <% const profileImage = doctor.image && doctor.image.trim() ? doctor.image : "/default-doctor.svg"; %>
+  <div class="profile-header">
+    <div class="profile-details">
+      <h2>Dr. <%= doctor.name %></h2>
+      <p><strong>Specialization:</strong> <%= doctor.specialization %></p>
+      <p><strong>Experience:</strong> <%= doctor.experience %></p>
+      <% if (doctor.bio) { %>
+        <p><strong>Bio:</strong> <%= doctor.bio %></p>
+      <% } %>
+      <div class="availability-block">
+        <h3>Availability</h3>
+        <p>
+          <strong>Days:</strong>
+          <% if (doctor.availability?.days?.length) { %>
+            <%= doctor.availability.days.map(day => day.charAt(0).toUpperCase() + day.slice(1)).join(", ") %>
+          <% } else { %>
+            <span class="muted">Not specified</span>
+          <% } %>
+        </p>
+        <p>
+          <strong>Time Slots:</strong>
+          <% if (doctor.availability?.timeSlots?.length) { %>
+            <%= doctor.availability.timeSlots.join(", ") %>
+          <% } else { %>
+            <span class="muted">Not specified</span>
+          <% } %>
+        </p>
+      </div>
+    </div>
+    <div class="profile-photo">
+      <img src="<%= profileImage %>" alt="Dr. <%= doctor.name %>" onerror="this.onerror=null;this.src='/default-doctor.svg';" />
+    </div>
+  </div>
+
+  <div class="profile-actions">
+    <a href="/doctor/profile/edit" class="btn btn-small">Edit Profile</a>
+    <a href="/doctor/appointments" class="btn btn-small">View Appointments</a>
+    <a href="/prescriptions" class="btn btn-small">Prescriptions</a>
+  </div>
+
+  <section class="profile-section">
+    <h3>Upcoming Appointments</h3>
+    <% if (!upcomingAppointments.length) { %>
+      <p class="muted">No upcoming appointments.</p>
+    <% } else { %>
+      <table class="appointments-table">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% upcomingAppointments.forEach(app => { %>
+            <tr>
+              <td><%= app.patient.name %> (<%= app.patient.email %>)</td>
+              <td><%= new Date(app.date).toLocaleDateString() %></td>
+              <td><%= app.time %></td>
+              <td class="status-<%= app.status %>"><%= app.status.charAt(0).toUpperCase() + app.status.slice(1) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+
+  <section class="profile-section">
+    <h3>Recent History</h3>
+    <% if (!recentHistory.length) { %>
+      <p class="muted">No recent history yet.</p>
+    <% } else { %>
+      <table class="appointments-table">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentHistory.forEach(app => { %>
+            <tr>
+              <td><%= app.patient.name %> (<%= app.patient.email %>)</td>
+              <td><%= new Date(app.date).toLocaleDateString() %></td>
+              <td><%= app.time %></td>
+              <td class="status-<%= app.status %>"><%= app.status.charAt(0).toUpperCase() + app.status.slice(1) %></td>
+              <td>
+                <% if (app.notes) { %>
+                  <div class="appointment-notes"><%= app.notes %></div>
+                <% } else { %>
+                  <span class="no-notes">No notes</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+</div>
+
+<%- include("partials/footer") %>
+

@@ -1,0 +1,153 @@
+<%- include("partials/header") %>
+<link rel="stylesheet" href="/css/home.css">
+
+<section class="hero hero-split">
+  <div class="hero-content animate-fade">
+    <p class="eyebrow">Care. Coordination. Confidence.</p>
+    <h1>One digital hub for patients, doctors & admins.</h1>
+    <% if (!user) { %>
+      <p class="lead">
+        Search specialists, compare availability and confirm appointments without waiting on phone lines.
+      </p>
+      <div class="hero-actions">
+        <a href="/register" class="btn btn-gradient">Create Patient Account</a>
+        <a href="/doctors" class="btn btn-outline">Browse Doctors</a>
+      </div>
+    <% } else if (user.role === "patient") { %>
+      <p class="lead">
+        Welcome back, <%= user.name %>. Continue managing your care journey directly from your dashboard.
+      </p>
+      <div class="hero-actions">
+        <a href="/appointments/book" class="btn btn-gradient">Book Appointment</a>
+        <a href="/appointments/my" class="btn btn-outline">My Appointments</a>
+      </div>
+    <% } else if (user.role === "doctor") { %>
+      <p class="lead">
+        Hi, Dr. <%= user.name %>! Review today's schedule, update availability, and keep patients informed.
+      </p>
+      <div class="hero-actions">
+        <a href="/doctor/dashboard" class="btn btn-gradient">Doctor Dashboard</a>
+        <a href="/doctor/appointments" class="btn btn-outline">See Appointments</a>
+      </div>
+    <% } else if (user.role === "admin") { %>
+      <p class="lead">
+        System health looks good. Use the admin console to keep clinics, staff, and bookings aligned.
+      </p>
+      <div class="hero-actions">
+        <a href="/admin/dashboard" class="btn btn-gradient">Open Admin Console</a>
+        <a href="/admin/appointments" class="btn btn-outline">Monitor Appointments</a>
+      </div>
+    <% } %>
+    <ul class="hero-highlights">
+      <li>Live availability sync</li>
+      <li>Secure patient records</li>
+      <li>Role-based dashboards</li>
+    </ul>
+  </div>
+  <div class="hero-visual animate-rise animate-float">
+    <div class="hero-panel primary">
+      <p class="muted">Today's Bookings</p>
+      <h3>48</h3>
+      <small>+12% vs last week</small>
+    </div>
+    <div class="hero-panel secondary">
+      <p class="muted">Doctor Coverage</p>
+      <div class="coverage-bar">
+        <span style="width:85%"></span>
+      </div>
+      <small>85% of slots filled</small>
+    </div>
+    <div class="hero-stats-chip">
+      <strong>4.9/5</strong>
+      <span>Patient satisfaction</span>
+    </div>
+  </div>
+</section>
+
+<section class="stats-section container">
+  <div class="stat-card animate-rise" style="--delay:0ms">
+    <span class="stat-label">Registered Patients</span>
+    <h2>3.2K</h2>
+    <p class="muted">Growing community relying on instant bookings.</p>
+  </div>
+  <div class="stat-card animate-rise" style="--delay:120ms">
+    <span class="stat-label">Certified Doctors</span>
+    <h2>125</h2>
+    <p class="muted">Specialists across 20+ departments.</p>
+  </div>
+  <div class="stat-card animate-rise" style="--delay:240ms">
+    <span class="stat-label">Monthly Appointments</span>
+    <h2>1.8K</h2>
+    <p class="muted">Automated reminders reduce no-shows by 35%.</p>
+  </div>
+  <div class="stat-card animate-rise" style="--delay:360ms">
+    <span class="stat-label">Avg. Wait Time</span>
+    <h2>12m</h2>
+    <p class="muted">From booking to confirmation.</p>
+  </div>
+</section>
+
+<section class="features container">
+  <div class="section-header">
+    <h2>Why hospitals trust this platform</h2>
+    <p class="muted">Streamlined workflows for every role in the care cycle.</p>
+  </div>
+  <div class="features-grid">
+    <article class="feature-card animate-fade" style="--delay:0ms">
+      <h3>Centralized scheduling</h3>
+      <p>Create, approve, or reschedule appointments with real-time conflict checks.</p>
+    </article>
+    <article class="feature-card animate-fade" style="--delay:120ms">
+      <h3>Doctor availability</h3>
+      <p>Doctors can fine-tune slots while patients only see valid openings.</p>
+    </article>
+    <article class="feature-card animate-fade" style="--delay:240ms">
+      <h3>Admin governance</h3>
+      <p>Admins onboard staff, audit patients, and manage capacity in a few clicks.</p>
+    </article>
+    <article class="feature-card animate-fade" style="--delay:360ms">
+      <h3>Secure sessions</h3>
+      <p>Passport.js authentication with role-based guardrails keeps data protected.</p>
+    </article>
+  </div>
+</section>
+
+<section class="doctor-highlight">
+  <div class="doctor-card animate-slide">
+    <div>
+      <p class="eyebrow">Featured specialist</p>
+      <h3>Dr. Maya Patel</h3>
+      <p class="muted">Cardiology · 10 years experience</p>
+      <p>“Using the dashboard I can confirm or update patient visits in seconds, which means more time delivering quality care.”</p>
+    </div>
+    <a href="/doctors" class="btn btn-light">Meet the team</a>
+  </div>
+</section>
+
+<section class="cta animate-rise">
+  <div class="cta-content">
+    <h2>Ready to modernize your appointment flow?</h2>
+    <p>Bring every patient interaction, doctor update, and admin decision into one place.</p>
+  </div>
+  <div class="cta-actions">
+    <% if (!user) { %>
+      <a href="/register" class="btn btn-white">Get Started</a>
+      <a href="/doctors" class="btn btn-outline">Explore Doctors</a>
+    <% } else if (user.role === "admin") { %>
+      <a href="/admin/dashboard" class="btn btn-white">Admin Dashboard</a>
+      <a href="/admin/appointments" class="btn btn-outline">Monitor Activity</a>
+    <% } else if (user.role === "doctor") { %>
+      <a href="/doctor/dashboard" class="btn btn-white">Doctor Dashboard</a>
+      <a href="/doctor/appointments" class="btn btn-outline">Today's Schedule</a>
+    <% } else { %>
+      <a href="/appointments/book" class="btn btn-white">Book Now</a>
+      <a href="/appointments/my" class="btn btn-outline">My Appointments</a>
+    <% } %>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>© 2025 Hospital Appointment System. All rights reserved.</p>
+</footer>
+
+

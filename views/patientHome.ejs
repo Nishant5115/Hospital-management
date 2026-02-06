@@ -1,0 +1,31 @@
+<%- include("partials/header") %>
+
+<div class="container">
+  <h1>Welcome, <%= user ? user.name : "Patient" %>!</h1>
+  <p class="subtitle">Manage your appointments quickly and efficiently.</p>
+
+  <div class="dashboard-cards">
+    <div class="card card-gradient">
+      <i class="fas fa-calendar-check fa-3x"></i>
+      <h3>Book Appointment</h3>
+      <p>Schedule your visit with a doctor easily.</p>
+      <a href="/appointments/book" class="btn">Book Now</a>
+    </div>
+
+    <div class="card card-gradient">
+      <i class="fas fa-file-medical-alt fa-3x"></i>
+      <h3>My Appointments</h3>
+      <p>Track all your upcoming and past appointments.</p>
+      <a href="/appointments/my" class="btn">View Appointments</a>
+    </div>
+
+    <div class="card card-gradient">
+      <i class="fas fa-file-medical fa-3x"></i>
+      <h3>Medical History</h3>
+      <p>View your complete medical records and prescriptions.</p>
+      <a href="/medical-history" class="btn">View History</a>
+    </div>
+  </div>
+</div>
+
+<%- include("partials/footer") %>

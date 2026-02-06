@@ -1,0 +1,69 @@
+<%- include("partials/header") %>
+<link rel="stylesheet" href="/css/admin.css">
+<link rel="stylesheet" href="/css/appointments.css">
+
+<div class="container admin-container">
+  <div class="section-header">
+    <h1>Manage Appointments</h1>
+    <p class="subtitle">Track and update every booking in one place.</p>
+  </div>
+
+  <% if (appointments.length) { %>
+    <table class="appointments-table">
+      <thead>
+        <tr>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+          <th>Notes</th>
+          <th>Update</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% appointments.forEach((appointment) => { %>
+          <tr>
+            <td>
+              <strong><%= appointment.patient?.name || "N/A" %></strong>
+              <div class="muted"><%= appointment.patient?.email || "" %></div>
+            </td>
+            <td>
+              <strong><%= appointment.doctor?.name || "N/A" %></strong>
+              <div class="muted"><%= appointment.doctor?.specialization || "" %></div>
+            </td>
+            <td><%= appointment.date.toDateString() %></td>
+            <td><%= appointment.time %></td>
+            <td class="status-<%= appointment.status %>"><%= appointment.status.toUpperCase() %></td>
+            <td>
+              <% if (appointment.notes) { %>
+                <div class="appointment-notes"><%= appointment.notes %></div>
+              <% } else { %>
+                <span class="no-notes">No notes</span>
+              <% } %>
+            </td>
+            <td>
+              <form class="status-form" action="/admin/appointments/<%= appointment._id %>/status" method="POST">
+                <label class="sr-only" for="status-<%= appointment._id %>">Status</label>
+                <select id="status-<%= appointment._id %>" name="status" required>
+                  <% statuses.forEach((statusOption) => { %>
+                    <option value="<%= statusOption %>" <%= appointment.status === statusOption ? "selected" : "" %>>
+                      <%= statusOption.charAt(0).toUpperCase() + statusOption.slice(1) %>
+                    </option>
+                  <% }) %>
+                </select>
+                <textarea name="notes" placeholder="Optional notes"><%= appointment.notes || "" %></textarea>
+                <button type="submit" class="btn-small">Save</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } else { %>
+    <p class="muted">No appointments found.</p>
+  <% } %>
+</div>
+
+<%- include("partials/footer") %>
+

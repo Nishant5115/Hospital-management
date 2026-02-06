@@ -1,0 +1,105 @@
+<%- include("partials/header") %>
+<link rel="stylesheet" href="/css/doctor.css">
+
+<section class="doctor-hero animate-slide">
+  <div class="doctor-hero__content">
+    <p class="eyebrow">Dashboard Overview</p>
+    <h1>Hello, Dr. <%= user.name %></h1>
+    <p>Here's the status of your clinic today. Review your upcoming visits, update availability, and stay ahead of patient expectations.</p>
+    <div class="hero-actions">
+      <a href="/doctor/appointments" class="btn btn-gradient">Manage Appointments</a>
+      <a href="/prescriptions" class="btn btn-gradient">Prescriptions</a>
+      <a href="/doctor/profile" class="btn btn-outline">Update Profile</a>
+    </div>
+  </div>
+  <div class="doctor-hero__glance">
+    <div class="glance-card">
+      <span>Upcoming visits</span>
+      <strong><%= stats?.upcomingCount || 0 %></strong>
+    </div>
+    <div class="glance-card">
+      <span>Unique patients</span>
+      <strong><%= stats?.uniquePatients || 0 %></strong>
+    </div>
+    <div class="glance-card">
+      <span>Pending approvals</span>
+      <strong><%= stats?.pendingCount || 0 %></strong>
+    </div>
+  </div>
+</section>
+
+<section class="container doctor-dashboard">
+  <div class="doctor-stats-grid">
+    <div class="stat-card animate-fade" style="--delay:0ms">
+      <p>Upcoming</p>
+      <h3><%= stats?.upcomingCount || 0 %></h3>
+      <small>Scheduled after now</small>
+    </div>
+    <div class="stat-card animate-fade" style="--delay:120ms">
+      <p>Pending</p>
+      <h3><%= stats?.pendingCount || 0 %></h3>
+      <small>Awaiting your approval</small>
+    </div>
+    <div class="stat-card animate-fade" style="--delay:240ms">
+      <p>Completed today</p>
+      <h3><%= stats?.completedCount || 0 %></h3>
+      <small>Marked completed in last 24h</small>
+    </div>
+    <div class="stat-card animate-fade" style="--delay:360ms">
+      <p>Unique patients</p>
+      <h3><%= stats?.uniquePatients || 0 %></h3>
+      <small>All-time</small>
+    </div>
+  </div>
+
+  <div class="doctor-panels">
+    <div class="doctor-panel animate-rise">
+      <div class="panel-header">
+        <h2>Next 5 appointments</h2>
+        <a href="/doctor/appointments" class="btn btn-outline btn-small">View all</a>
+      </div>
+      <% if (recentAppointments && recentAppointments.length) { %>
+        <ul class="timeline">
+          <% recentAppointments.forEach((appointment) => { %>
+            <li>
+              <div>
+                <strong><%= appointment.patient?.name || "Patient" %></strong>
+                <p class="muted"><%= appointment.date.toDateString() %> · <%= appointment.time %></p>
+              </div>
+              <span class="badge badge-<%= appointment.status %>"><%= appointment.status %></span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } else { %>
+        <p class="muted">No upcoming appointments to display.</p>
+      <% } %>
+    </div>
+
+    <div class="doctor-panel animate-rise" style="--delay:200ms">
+      <div class="panel-header">
+        <h2>Your practice snapshot</h2>
+      </div>
+      <div class="profile-summary">
+        <p><strong>Specialization:</strong> <%= doctor?.specialization || "General" %></p>
+        <p><strong>Experience:</strong> <%= doctor?.experience || "N/A" %></p>
+        <p><strong>Availability days:</strong>
+          <% if (doctor?.availability?.days?.length) { %>
+            <%= doctor.availability.days.map((day) => day.charAt(0).toUpperCase() + day.slice(1)).join(", ") %>
+          <% } else { %>
+            <span class="muted">Not configured</span>
+          <% } %>
+        </p>
+        <p><strong>Time slots:</strong>
+          <% if (doctor?.availability?.timeSlots?.length) { %>
+            <%= doctor.availability.timeSlots.join(", ") %>
+          <% } else { %>
+            <span class="muted">Not configured</span>
+          <% } %>
+        </p>
+        <a href="/doctor/profile" class="btn btn-gradient">Edit availability</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

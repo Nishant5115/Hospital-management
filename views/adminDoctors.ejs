@@ -1,0 +1,92 @@
+<%- include("partials/header") %>
+<link rel="stylesheet" href="/css/admin.css">
+<link rel="stylesheet" href="/css/directory.css">
+
+<div class="container admin-container">
+  <div class="section-header">
+    <h1>Doctors Directory</h1>
+    <p class="subtitle">Overview of every doctor connected to the platform.</p>
+  </div>
+
+  <section class="admin-section">
+    <h2>Add New Doctor</h2>
+    <form class="admin-form" action="/admin/users" method="POST">
+      <input type="hidden" name="role" value="doctor">
+      <input type="hidden" name="returnTo" value="/admin/doctors">
+
+      <div class="form-row">
+        <label>
+          <span>Name</span>
+          <input type="text" name="name" placeholder="Dr. Jane Doe" required>
+        </label>
+        <label>
+          <span>Email</span>
+          <input type="email" name="email" placeholder="doctor@mail.com" required>
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>
+          <span>Password</span>
+          <input type="password" name="password" placeholder="Temporary password" required>
+        </label>
+        <label>
+          <span>Specialization</span>
+          <input type="text" name="specialization" placeholder="e.g., Cardiology">
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>
+          <span>Experience</span>
+          <input type="text" name="experience" placeholder="e.g., 5 years">
+        </label>
+        <label>
+          <span>Profile Image URL</span>
+          <input type="url" name="image" placeholder="https://">
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-gradient">Create Doctor</button>
+    </form>
+  </section>
+
+  <% if (doctors.length) { %>
+    <div class="admin-grid">
+      <% doctors.forEach((doctor) => { %>
+        <div class="card admin-card">
+          <h3><%= doctor.name %></h3>
+          <p class="muted"><%= doctor.specialization || "General Practitioner" %></p>
+          <p><strong>Experience:</strong> <%= doctor.experience || "—" %></p>
+          <p><strong>Email:</strong> <%= doctor.user?.email || "N/A" %></p>
+          <p><strong>Availability:</strong>
+            <% if (doctor.availability?.days?.length) { %>
+              <%= doctor.availability.days.map((day) => day.charAt(0).toUpperCase() + day.slice(1)).join(", ") %>
+            <% } else { %>
+              <span class="muted">Not specified</span>
+            <% } %>
+          </p>
+          <p><strong>Time slots:</strong>
+            <% if (doctor.availability?.timeSlots?.length) { %>
+              <%= doctor.availability.timeSlots.join(", ") %>
+            <% } else { %>
+              <span class="muted">Not specified</span>
+            <% } %>
+          </p>
+          <p><strong>Appointments:</strong> <%= doctor.appointmentCount %></p>
+          <% if (doctor.user?._id) { %>
+            <form action="/admin/users/<%= doctor.user._id %>/delete" method="POST" class="inline-form" onsubmit="return confirm('Delete this doctor and their appointments?');">
+              <input type="hidden" name="returnTo" value="/admin/doctors">
+              <button type="submit" class="btn btn-danger">Delete Doctor</button>
+            </form>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <p class="muted">No doctors found.</p>
+  <% } %>
+</div>
+
+<%- include("partials/footer") %>
+

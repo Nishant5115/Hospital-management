@@ -1,0 +1,76 @@
+<%- include("partials/header") %>
+<link rel="stylesheet" href="/css/admin.css">
+<link rel="stylesheet" href="/css/appointments.css">
+
+<div class="container admin-container">
+  <div class="section-header">
+    <h1>Patients Registry</h1>
+    <p class="subtitle">Track registered patients and their engagement.</p>
+  </div>
+
+  <section class="admin-section">
+    <h2>Add New Patient</h2>
+    <form class="admin-form" action="/admin/users" method="POST">
+      <input type="hidden" name="role" value="patient">
+      <input type="hidden" name="returnTo" value="/admin/patients">
+
+      <div class="form-row">
+        <label>
+          <span>Name</span>
+          <input type="text" name="name" placeholder="John Patient" required>
+        </label>
+        <label>
+          <span>Email</span>
+          <input type="email" name="email" placeholder="patient@mail.com" required>
+        </label>
+        <label>
+          <span>Password</span>
+          <input type="password" name="password" placeholder="Temporary password" required>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-gradient">Create Patient</button>
+    </form>
+  </section>
+
+  <% if (patients.length) { %>
+    <table class="appointments-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Joined</th>
+          <th>Appointments</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% patients.forEach((patient) => { %>
+          <tr>
+            <td><strong><%= patient.name %></strong></td>
+            <td><%= patient.email %></td>
+            <td>
+              <% if (patient.createdAt) { %>
+                <%= new Date(patient.createdAt).toDateString() %>
+              <% } else { %>
+                <span class="muted">Not available</span>
+              <% } %>
+            </td>
+            <td><%= patient.appointmentCount %></td>
+            <td>
+              <form action="/admin/users/<%= patient._id %>/delete" method="POST" onsubmit="return confirm('Delete this patient and their appointments?');">
+                <input type="hidden" name="returnTo" value="/admin/patients">
+                <button type="submit" class="btn btn-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } else { %>
+    <p class="muted">No patients registered yet.</p>
+  <% } %>
+</div>
+
+<%- include("partials/footer") %>
+

@@ -1,0 +1,75 @@
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<header class="navbar">
+
+  <div class="nav-container">
+    <a href="/" class="nav-logo">HospitalSys</a>
+    <nav class="nav-links">
+      <a href="/">Home</a>
+
+      <% if (!user) { %>
+        <a href="/doctors">Doctors</a>
+        <a href="/login">Login</a>
+        <a href="/register">Register</a>
+        <a href="/admin/login">Admin</a>
+      <% } else if (user.role === "patient") { %>
+        <a href="/doctors">Doctors</a>
+        <a href="/appointments/book">Book Appointment</a>
+        <a href="/appointments/my">My Appointments</a>
+        <a href="/medical-history">Medical History</a>
+        <a href="/logout" class="logout-btn">Logout</a>
+      <% } else if (user.role === "doctor") { %>
+        <a href="/doctor/dashboard">Dashboard</a>
+        <a href="/doctor/appointments">Appointments</a>
+        <a href="/prescriptions">Prescriptions</a>
+        <a href="/doctor/profile">Profile</a>
+        <a href="/logout" class="logout-btn">Logout</a>
+      <% } else if (user.role === "admin") { %>
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/appointments">Appointments</a>
+        <a href="/admin/doctors">Doctors</a>
+        <a href="/admin/patients">Patients</a>
+        <a href="/logout" class="logout-btn">Logout</a>
+      <% } %>
+
+      <% if(user){ %>
+        <span class="user-badge">
+          <i class="fas fa-user-circle"></i>
+          <%= user.name %> (<%= user.role.charAt(0).toUpperCase() + user.role.slice(1) %>)
+        </span>
+      <% } %>
+    </nav>
+  </div>
+</header>
+
+<!-- Toast Notifications -->
+<% if (success_msg) { %>
+  <div class="toast toast-success" id="toast-notification">
+    <div class="toast-content">
+      <i class="fas fa-check-circle"></i>
+      <span><%= success_msg %></span>
+    </div>
+  </div>
+<% } %>
+<% if (error_msg) { %>
+  <div class="toast toast-error" id="toast-notification">
+    <div class="toast-content">
+      <i class="fas fa-exclamation-circle"></i>
+      <span><%= error_msg %></span>
+    </div>
+  </div>
+<% } %>
+
+<script>
+  // Auto-hide toast notifications
+  document.addEventListener('DOMContentLoaded', function() {
+    const toast = document.getElementById('toast-notification');
+    if (toast) {
+      setTimeout(() => {
+        toast.style.animation = 'slideOut 0.3s ease-out forwards';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+  });
+</script>

@@ -1,0 +1,80 @@
+<%- include("partials/header") %>
+<link rel="stylesheet" href="/css/admin.css">
+
+<div class="container admin-container">
+  <h1>Admin Dashboard</h1>
+  <p class="subtitle">Monitor the pulse of the hospital appointment system.</p>
+
+  <div class="dashboard-cards admin-grid">
+    <div class="card">
+      <h3>Total Doctors</h3>
+      <p class="stat-number"><%= stats.doctorCount %></p>
+      <p class="muted">Licensed professionals onboarded</p>
+      <a href="/admin/doctors" class="btn btn-outline">View doctors</a>
+    </div>
+
+    <div class="card">
+      <h3>Total Patients</h3>
+      <p class="stat-number"><%= stats.patientCount %></p>
+      <p class="muted">Registered patients</p>
+      <a href="/admin/patients" class="btn btn-outline">View patients</a>
+    </div>
+
+    <div class="card card-gradient">
+      <h3>All Appointments</h3>
+      <p class="stat-number"><%= stats.totalAppointments %></p>
+      <p class="muted">Bookings across the platform</p>
+      <a href="/admin/appointments" class="btn btn-white">Manage appointments</a>
+    </div>
+
+    <div class="card">
+      <h3>Pending Approvals</h3>
+      <p class="stat-number"><%= stats.pendingAppointments %></p>
+      <p class="muted">Appointments awaiting action</p>
+      <a href="/admin/appointments" class="btn btn-outline">Review now</a>
+    </div>
+  </div>
+
+  <section class="admin-section">
+    <div class="section-header">
+      <h2>Recent Appointments</h2>
+      <a href="/admin/appointments" class="btn btn-outline">View all</a>
+    </div>
+
+    <% if (recentAppointments.length) { %>
+      <table class="appointments-table">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentAppointments.forEach((appt) => { %>
+            <tr>
+              <td>
+                <strong><%= appt.patient?.name || "N/A" %></strong>
+                <div class="muted"><%= appt.patient?.email || "—" %></div>
+              </td>
+              <td>
+                <strong><%= appt.doctor?.name || "N/A" %></strong>
+                <div class="muted"><%= appt.doctor?.specialization || "" %></div>
+              </td>
+              <td><%= appt.date.toDateString() %></td>
+              <td><%= appt.time %></td>
+              <td class="status-<%= appt.status %>"><%= appt.status.toUpperCase() %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <p class="muted">No recent appointments found.</p>
+    <% } %>
+  </section>
+</div>
+
+<%- include("partials/footer") %>
+

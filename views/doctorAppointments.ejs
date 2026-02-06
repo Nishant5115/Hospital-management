@@ -1,0 +1,69 @@
+<%- include("partials/header") %>
+<link rel="stylesheet" href="/css/doctor.css">
+<link rel="stylesheet" href="/css/appointments.css">
+
+<div class="container">
+  <h2>My Appointments</h2>
+
+  <% if (appointments.length === 0) { %>
+    <p>You have no appointments yet.</p>
+  <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Patient Name</th>
+          <th>Email</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+          <th>Notes</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% appointments.forEach(app => { %>
+          <tr>
+            <td><%= app.patient.name %></td>
+            <td><%= app.patient.email %></td>
+            <td><%= new Date(app.date).toLocaleDateString() %></td>
+            <td><%= app.time %></td>
+            <td class="status-<%= app.status %>"><%= app.status.charAt(0).toUpperCase() + app.status.slice(1) %></td>
+            <td>
+              <% if (app.notes) { %>
+                <div class="appointment-notes"><%= app.notes %></div>
+              <% } else { %>
+                <span class="no-notes">No notes yet</span>
+              <% } %>
+            </td>
+            <td>
+              <form action="/doctor/appointments/<%= app._id %>/status" method="POST" class="status-form">
+                <label>
+                  <span class="sr-only">Status</span>
+                  <select name="status" required>
+                    <option value="pending" <%= app.status === "pending" ? "selected" : "" %>>Pending</option>
+                    <option value="approved" <%= app.status === "approved" ? "selected" : "" %>>Approved</option>
+                    <option value="rejected" <%= app.status === "rejected" ? "selected" : "" %>>Rejected</option>
+                    <option value="completed" <%= app.status === "completed" ? "selected" : "" %>>Completed</option>
+                  </select>
+                </label>
+                <label>
+                  <span class="sr-only">Notes</span>
+                  <textarea name="notes" rows="2" placeholder="Visit notes (saved when completed)"><%= app.notes || "" %></textarea>
+                </label>
+                <button type="submit" class="btn btn-small">Update</button>
+              </form>
+              <% if (app.status === "completed") { %>
+                <div class="action-buttons" style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+                  <a href="/doctor/medical-history/create/<%= app._id %>" class="btn-small btn-outline" style="text-decoration: none; text-align: center;">Add Medical History</a>
+                  <a href="/prescriptions/create/<%= app._id %>" class="btn-small btn-outline" style="text-decoration: none; text-align: center;">Create Prescription</a>
+                </div>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<%- include("partials/footer") %>

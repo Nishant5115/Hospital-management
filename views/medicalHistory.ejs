@@ -1,0 +1,400 @@
+<%- include("partials/header") %>
+<link rel="stylesheet" href="/css/appointments.css">
+
+<div class="container">
+  <h2><i class="fas fa-file-medical"></i> My Medical History</h2>
+
+  <% if (combinedRecords.length === 0 && standalonePrescriptions.length === 0) { %>
+    <div class="empty-state">
+      <i class="fas fa-file-medical-alt fa-4x"></i>
+      <h3>No Medical Records Yet</h3>
+      <p>Your medical history and prescriptions will appear here after your appointments.</p>
+      <a href="/appointments/book" class="btn btn-gradient">
+        <i class="fas fa-plus"></i> Book an Appointment
+      </a>
+    </div>
+  <% } else { %>
+    
+    <!-- Combined Medical Records with Prescriptions -->
+    <% if (combinedRecords.length > 0) { %>
+      <div class="history-cards" style="margin-top: 30px;">
+        <% combinedRecords.forEach(record => { %>
+          <% if (record && record.doctor) { %>
+            <div class="history-card">
+              <div class="history-header">
+                <div>
+                  <h4>Dr. <%= record.doctor.name || 'Unknown' %></h4>
+                  <p class="specialty"><%= record.doctor.specialization || 'General' %></p>
+                </div>
+                <span class="date-badge"><%= record.date ? new Date(record.date).toLocaleDateString() : 'N/A' %></span>
+              </div>
+              <div class="history-content">
+                <% if (record.diagnosis) { %>
+                  <div class="history-item">
+                    <strong>Diagnosis:</strong>
+                    <p><%= record.diagnosis %></p>
+                  </div>
+                <% } %>
+                <% if (record.symptoms && Array.isArray(record.symptoms) && record.symptoms.length > 0) { %>
+                  <div class="history-item">
+                    <strong>Symptoms:</strong>
+                    <ul>
+                      <% record.symptoms.forEach(symptom => { %>
+                        <% if (symptom) { %>
+                          <li><%= symptom %></li>
+                        <% } %>
+                      <% }) %>
+                    </ul>
+                  </div>
+                <% } %>
+                <% if (record.treatment) { %>
+                  <div class="history-item">
+                    <strong>Treatment:</strong>
+                    <p><%= record.treatment %></p>
+                  </div>
+                <% } %>
+                <% if (record.notes) { %>
+                  <div class="history-item">
+                    <strong>Notes:</strong>
+                    <p><%= record.notes %></p>
+                  </div>
+                <% } %>
+
+                <!-- Prescription Section within Medical Record -->
+                <% if (record.prescriptions && Array.isArray(record.prescriptions) && record.prescriptions.length > 0) { %>
+                  <div class="prescription-section">
+                    <strong class="prescription-title">
+                      <i class="fas fa-prescription-bottle-alt"></i> Prescription
+                    </strong>
+                    <% record.prescriptions.forEach(prescription => { %>
+                      <% if (prescription && prescription.medications && Array.isArray(prescription.medications)) { %>
+                        <div class="medications-list">
+                          <% prescription.medications.forEach((med, index) => { %>
+                            <% if (med && med.name) { %>
+                              <div class="medication-item">
+                                <strong><%= med.name %></strong>
+                                <div class="medication-details">
+                                  <% if (med.dosage) { %>
+                                    <span>Dosage: <%= med.dosage %></span>
+                                  <% } %>
+                                  <% if (med.frequency) { %>
+                                    <span>Frequency: <%= med.frequency %></span>
+                                  <% } %>
+                                  <% if (med.duration) { %>
+                                    <span>Duration: <%= med.duration %></span>
+                                  <% } %>
+                                </div>
+                                <% if (med.instructions) { %>
+                                  <p class="instructions"><%= med.instructions %></p>
+                                <% } %>
+                              </div>
+                            <% } %>
+                          <% }) %>
+                        </div>
+                      <% } %>
+                      <% if (prescription && prescription.notes) { %>
+                        <div class="prescription-notes">
+                          <strong>Prescription Notes:</strong>
+                          <p><%= prescription.notes %></p>
+                        </div>
+                      <% } %>
+                    <% }) %>
+                  </div>
+                <% } %>
+              </div>
+            </div>
+          <% } %>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <!-- Standalone Prescriptions (without medical history) -->
+    <% if (standalonePrescriptions.length > 0) { %>
+      <div class="history-cards" style="margin-top: 30px;">
+        <% standalonePrescriptions.forEach(prescription => { %>
+          <% if (prescription && prescription.doctor) { %>
+            <div class="history-card">
+              <div class="history-header">
+                <div>
+                  <h4>Dr. <%= prescription.doctor.name || 'Unknown' %></h4>
+                  <p class="specialty"><%= prescription.doctor.specialization || 'General' %></p>
+                </div>
+                <span class="date-badge"><%= prescription.date ? new Date(prescription.date).toLocaleDateString() : 'N/A' %></span>
+              </div>
+              <div class="history-content">
+                <div class="prescription-section">
+                  <strong class="prescription-title">
+                    <i class="fas fa-prescription-bottle-alt"></i> Prescription
+                  </strong>
+                  <% if (prescription.medications && Array.isArray(prescription.medications) && prescription.medications.length > 0) { %>
+                    <div class="medications-list">
+                      <% prescription.medications.forEach((med, index) => { %>
+                        <% if (med && med.name) { %>
+                          <div class="medication-item">
+                            <strong><%= med.name %></strong>
+                            <div class="medication-details">
+                              <% if (med.dosage) { %>
+                                <span>Dosage: <%= med.dosage %></span>
+                              <% } %>
+                              <% if (med.frequency) { %>
+                                <span>Frequency: <%= med.frequency %></span>
+                              <% } %>
+                              <% if (med.duration) { %>
+                                <span>Duration: <%= med.duration %></span>
+                              <% } %>
+                            </div>
+                            <% if (med.instructions) { %>
+                              <p class="instructions"><%= med.instructions %></p>
+                            <% } %>
+                          </div>
+                        <% } %>
+                      <% }) %>
+                    </div>
+                  <% } %>
+                  <% if (prescription.notes) { %>
+                    <div class="prescription-notes">
+                      <strong>Prescription Notes:</strong>
+                      <p><%= prescription.notes %></p>
+                    </div>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          <% } %>
+        <% }) %>
+      </div>
+    <% } %>
+
+  <% } %>
+</div>
+
+<%- include("partials/footer") %>
+
+<style>
+:root {
+  --primary: #4f46e5;
+  --primary-soft: #eef2ff;
+  --text-main: #111827;
+  --text-muted: #6b7280;
+  --white: #ffffff;
+  --radius-md: 12px;
+  --shadow-sm: 0 2px 6px rgba(0,0,0,.05);
+  --shadow-md: 0 12px 28px rgba(0,0,0,.08);
+}
+
+.history-cards {
+  display: grid;
+  gap: 20px;
+}
+
+.history-card {
+  background: var(--white);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  transition: 0.25s ease;
+}
+
+.history-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--primary-soft);
+}
+
+.history-header h4 {
+  margin: 0 0 4px 0;
+  font-size: 1.1rem;
+  color: var(--text-main);
+}
+
+.specialty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.date-badge {
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.history-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.history-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item strong {
+  color: var(--primary);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.history-item p,
+.history-item ul {
+  margin: 0;
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+.history-item ul {
+  padding-left: 20px;
+}
+
+.history-item li {
+  margin-bottom: 4px;
+}
+
+.prescription-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 2px solid var(--primary-soft);
+}
+
+.prescription-title {
+  color: var(--primary);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.prescription-title i {
+  margin-right: 6px;
+}
+
+.medications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.medication-item {
+  background: var(--primary-soft);
+  padding: 14px;
+  border-radius: 8px;
+  border-left: 4px solid var(--primary);
+}
+
+.medication-item strong {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+
+.medication-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.medication-details span {
+  background: var(--white);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.instructions {
+  margin: 8px 0 0 0;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  font-style: italic;
+}
+
+.prescription-notes {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(79, 70, 229, 0.2);
+}
+
+.prescription-notes strong {
+  color: var(--primary);
+  font-size: 0.9rem;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.prescription-notes p {
+  margin: 0;
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+.empty-state {
+  margin-top: 60px;
+  padding: 70px 30px;
+  background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.empty-state i {
+  font-size: 3.8rem;
+  color: var(--primary);
+  margin-bottom: 24px;
+}
+
+.empty-state h3 {
+  font-size: 1.6rem;
+  margin-bottom: 12px;
+  color: var(--text-main);
+}
+
+.empty-state p {
+  max-width: 420px;
+  margin: 0 auto 28px;
+  color: var(--text-muted);
+}
+
+.btn {
+  display: inline-block;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, var(--primary), #6366f1);
+  color: #fff;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: 0.25s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 768px) {
+  .history-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .medication-details {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+</style>

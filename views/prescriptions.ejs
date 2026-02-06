@@ -1,0 +1,79 @@
+<%- include("partials/header") %>
+<link rel="stylesheet" href="/css/appointments.css">
+
+<div class="container">
+  <h2><i class="fas fa-prescription-bottle-alt"></i> My Prescriptions</h2>
+
+  <% if (prescriptions.length === 0) { %>
+    <div class="empty-state">
+      <i class="fas fa-prescription fa-4x"></i>
+      <h3>No Prescriptions Yet</h3>
+      <p>Prescriptions you create for patients will appear here.</p>
+      <a href="/doctor/appointments" class="btn btn-gradient">
+        <i class="fas fa-calendar"></i> View Appointments
+      </a>
+    </div>
+  <% } else { %>
+    <table class="appointments-table">
+      <thead>
+        <tr>
+          <th>Patient</th>
+          <th>Date</th>
+          <th>Medications</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% prescriptions.forEach(prescription => { %>
+          <tr>
+            <td>
+              <strong><%= prescription.patient.name %></strong><br>
+              <span style="color: var(--text-muted); font-size: 0.85rem;"><%= prescription.patient.email %></span>
+            </td>
+            <td><%= new Date(prescription.date).toLocaleDateString() %></td>
+            <td>
+              <div class="medications-preview">
+                <% prescription.medications.slice(0, 2).forEach(med => { %>
+                  <span class="med-badge"><%= med.name %></span>
+                <% }) %>
+                <% if (prescription.medications.length > 2) { %>
+                  <span class="med-badge">+<%= prescription.medications.length - 2 %> more</span>
+                <% } %>
+              </div>
+            </td>
+            <td>
+              <a href="/prescriptions/<%= prescription._id %>" class="btn-small btn-gradient">View Details</a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<%- include("partials/footer") %>
+
+<style>
+.medications-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.med-badge {
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.btn-small {
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  text-decoration: none;
+  display: inline-block;
+}
+</style>
+

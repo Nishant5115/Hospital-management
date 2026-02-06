@@ -1,0 +1,204 @@
+<%- include("partials/header") %>
+<link rel="stylesheet" href="/css/appointments.css">
+
+<div class="container">
+  <h2><i class="fas fa-prescription-bottle-alt"></i> Create Prescription</h2>
+
+  <div class="form-container">
+    <div class="appointment-info">
+      <h3>Appointment Details</h3>
+      <p><strong>Patient:</strong> <%= appointment.patient.name %></p>
+      <p><strong>Email:</strong> <%= appointment.patient.email %></p>
+      <p><strong>Date:</strong> <%= new Date(appointment.date).toLocaleDateString() %></p>
+      <p><strong>Time:</strong> <%= appointment.time %></p>
+    </div>
+
+    <form action="/prescriptions/create/<%= appointment._id %>" method="POST" class="prescription-form">
+      <div id="medications-container">
+        <div class="medication-form-group">
+          <h4>Medication 1</h4>
+          <div class="form-row">
+            <label>
+              <span>Medication Name *</span>
+              <input type="text" name="medications[0][name]" placeholder="e.g., Paracetamol" required>
+            </label>
+            <label>
+              <span>Dosage *</span>
+              <input type="text" name="medications[0][dosage]" placeholder="e.g., 500mg" required>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>
+              <span>Frequency *</span>
+              <input type="text" name="medications[0][frequency]" placeholder="e.g., Twice daily" required>
+            </label>
+            <label>
+              <span>Duration *</span>
+              <input type="text" name="medications[0][duration]" placeholder="e.g., 7 days" required>
+            </label>
+          </div>
+          <label>
+            <span>Instructions</span>
+            <textarea name="medications[0][instructions]" rows="2" placeholder="Take after meals"></textarea>
+          </label>
+        </div>
+      </div>
+
+      <button type="button" id="add-medication" class="btn btn-outline">
+        <i class="fas fa-plus"></i> Add Another Medication
+      </button>
+
+      <label>
+        <span>Additional Notes</span>
+        <textarea name="notes" rows="4" placeholder="Any additional instructions or notes"></textarea>
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-gradient">Create Prescription</button>
+        <a href="/doctor/appointments" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include("partials/footer") %>
+
+<style>
+.form-container {
+  max-width: 800px;
+  margin: 30px auto;
+  background: var(--white);
+  padding: 30px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.appointment-info {
+  background: var(--primary-soft);
+  padding: 20px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 30px;
+}
+
+.appointment-info h3 {
+  margin-top: 0;
+  color: var(--primary);
+}
+
+.appointment-info p {
+  margin: 8px 0;
+  color: var(--text-main);
+}
+
+.prescription-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.medication-form-group {
+  background: #f9fafb;
+  padding: 20px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #e5e7eb;
+}
+
+.medication-form-group h4 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  color: var(--primary);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+label span {
+  font-weight: 600;
+  color: var(--text-main);
+  font-size: 0.9rem;
+}
+
+input[type="text"],
+textarea {
+  padding: 10px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+input[type="text"]:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79,70,229,.1);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2px solid var(--primary);
+  color: var(--primary);
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<script>
+let medicationCount = 1;
+
+document.getElementById('add-medication').addEventListener('click', function() {
+  medicationCount++;
+  const container = document.getElementById('medications-container');
+  const newMedication = document.createElement('div');
+  newMedication.className = 'medication-form-group';
+  newMedication.innerHTML = `
+    <h4>Medication ${medicationCount}</h4>
+    <div class="form-row">
+      <label>
+        <span>Medication Name *</span>
+        <input type="text" name="medications[${medicationCount - 1}][name]" placeholder="e.g., Paracetamol" required>
+      </label>
+      <label>
+        <span>Dosage *</span>
+        <input type="text" name="medications[${medicationCount - 1}][dosage]" placeholder="e.g., 500mg" required>
+      </label>
+    </div>
+    <div class="form-row">
+      <label>
+        <span>Frequency *</span>
+        <input type="text" name="medications[${medicationCount - 1}][frequency]" placeholder="e.g., Twice daily" required>
+      </label>
+      <label>
+        <span>Duration *</span>
+        <input type="text" name="medications[${medicationCount - 1}][duration]" placeholder="e.g., 7 days" required>
+      </label>
+    </div>
+    <label>
+      <span>Instructions</span>
+      <textarea name="medications[${medicationCount - 1}][instructions]" rows="2" placeholder="Take after meals"></textarea>
+    </label>
+  `;
+  container.appendChild(newMedication);
+});
+</script>
+

@@ -1,0 +1,349 @@
+<%- include("partials/header") %>
+
+
+<div class="container">
+  <h2><i class="fas fa-calendar-check"></i> My Appointments</h2>
+
+  <% if (appointments.length === 0) { %>
+    <div class="empty-state">
+      <i class="fas fa-calendar-times fa-4x"></i>
+      <h3>No Appointments Yet</h3>
+      <p>You haven't scheduled any appointments. Book your first appointment to get started!</p>
+      <a href="/appointments/book" class="btn btn-gradient">
+        <i class="fas fa-plus"></i> Book an Appointment
+      </a>
+    </div>
+  <% } else { %>
+    <table class="appointments-table">
+      <thead>
+        <tr>
+          <th>Doctor</th>
+          <th>Specialty</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+          <th>Notes</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% appointments.forEach(app => { %>
+          <% if (!app.doctor) { %>
+            <tr>
+              <td colspan="5" class="no-doctor">This appointment's doctor no longer exists.</td>
+            </tr>
+          <% } else { %>
+            <tr>
+              <td>Dr. <%= app.doctor.name %></td>
+              <td><%= app.doctor.specialization %></td>
+              <td><%= new Date(app.date).toLocaleDateString() %></td>
+              <td><%= app.time %></td>
+              <td class="status-<%= app.status %>"><%= app.status.charAt(0).toUpperCase() + app.status.slice(1) %></td>
+              <td>
+                <% if (app.notes) { %>
+                  <div class="appointment-notes"><%= app.notes %></div>
+                <% } else { %>
+                  <span class="no-notes">No visit notes yet</span>
+                <% } %>
+              </td>
+              <td>
+                <% const isPast = new Date(app.date) < new Date(); %>
+                <% const canModify = !isPast && !["cancelled", "completed", "rejected"].includes(app.status); %>
+                <% if (canModify) { %>
+                  <form action="/appointments/<%= app._id %>/reschedule" method="POST" class="status-form">
+                    <div>
+                      <label for="reschedule-date-<%= app._id %>" class="sr-only">New Date</label>
+                      <input type="date" id="reschedule-date-<%= app._id %>" name="date" value="<%= new Date(app.date).toISOString().slice(0,10) %>" required>
+                    </div>
+                    <div>
+                      <label for="reschedule-time-<%= app._id %>" class="sr-only">New Time</label>
+                      <input type="time" id="reschedule-time-<%= app._id %>" name="time" value="<%= app.time %>" required>
+                    </div>
+                    <button type="submit" class="btn-small">Reschedule</button>
+                  </form>
+                  <form action="/appointments/<%= app._id %>/cancel" method="POST" onsubmit="return confirm('Cancel this appointment?');">
+                    <button type="submit" class="btn-small btn-danger">Cancel</button>
+                  </form>
+                <% } else if (app.status === "completed") { %>
+                  <a href="/ratings/create/<%= app._id %>" class="btn-small btn-gradient" style="text-decoration: none; display: inline-block; margin-top: 4px;">Rate Appointment</a>
+                <% } else { %>
+                  <span class="no-notes">No actions available</span>
+                <% } %>
+              </td>
+            </tr>
+          <% } %>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<%- include("partials/footer") %>
+<style>/* =======================
+   DESIGN TOKENS
+======================= */
+:root {
+  --primary: #4f46e5;
+  --primary-soft: #eef2ff;
+  --primary-dark: #3730a3;
+
+  --danger: #ef4444;
+  --success: #10b981;
+  --warning: #f59e0b;
+
+  --text-main: #111827;
+  --text-muted: #6b7280;
+
+  --bg-page: #f9fafb;
+  --white: #ffffff;
+
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+
+  --shadow-sm: 0 2px 6px rgba(0,0,0,.05);
+  --shadow-md: 0 12px 28px rgba(0,0,0,.08);
+
+  --transition: 0.25s ease;
+}
+
+/* =======================
+   PAGE
+======================= */
+body {
+  background: var(--bg-page);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 50px auto;
+  padding: 0 20px;
+}
+
+h2 {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* =======================
+   TABLE
+======================= */
+.appointments-table {
+  width: 100%;
+  margin-top: 35px;
+  border-collapse: separate;
+  border-spacing: 0 14px;
+}
+
+/* Header */
+.appointments-table thead th {
+  background: linear-gradient(135deg, var(--primary), #6366f1);
+  color: #fff;
+  padding: 16px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.appointments-table thead th:first-child {
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+}
+.appointments-table thead th:last-child {
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+}
+
+/* Rows */
+.appointments-table tbody tr {
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+
+.appointments-table tbody tr:hover {
+  box-shadow: var(--shadow-md);
+  background: linear-gradient(90deg, var(--white), var(--primary-soft));
+}
+
+.appointments-table td {
+  padding: 18px;
+  font-size: 0.95rem;
+  color: var(--text-main);
+  vertical-align: middle;
+}
+
+/* =======================
+   STATUS BADGES
+======================= */
+.status-pending,
+.status-confirmed,
+.status-cancelled,
+.status-completed,
+.status-rejected {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-block;
+}
+
+.status-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-confirmed {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.status-completed {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.status-cancelled,
+.status-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* =======================
+   NOTES
+======================= */
+.appointment-notes {
+  background: var(--primary-soft);
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  max-width: 280px;
+}
+
+.no-notes {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+/* =======================
+   ACTION FORMS
+======================= */
+.status-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.status-form input {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #d1d5db;
+  font-size: 0.8rem;
+}
+
+.status-form input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79,70,229,.15);
+}
+
+/* =======================
+   BUTTONS
+======================= */
+.btn,
+.btn-small {
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-small {
+  padding: 7px 16px;
+  font-size: 0.75rem;
+}
+
+.btn-gradient {
+  background: linear-gradient(135deg, var(--primary), #6366f1);
+  color: #fff;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--danger), #f87171);
+  color: #fff;
+}
+
+.btn:hover,
+.btn-small:hover {
+  transform: translateY(-1px);
+  opacity: .92;
+}
+
+/* =======================
+   EMPTY STATE
+======================= */
+.empty-state {
+  margin-top: 60px;
+  padding: 70px 30px;
+  background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.empty-state i {
+  font-size: 3.8rem;
+  color: var(--primary);
+  margin-bottom: 24px;
+}
+
+.empty-state h3 {
+  font-size: 1.6rem;
+  margin-bottom: 12px;
+}
+
+.empty-state p {
+  max-width: 420px;
+  margin: 0 auto 28px;
+  color: var(--text-muted);
+}
+
+/* =======================
+   NO DOCTOR
+======================= */
+.no-doctor {
+  text-align: center;
+  padding: 20px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+}
+
+/* =======================
+   RESPONSIVE
+======================= */
+@media (max-width: 768px) {
+  h2 {
+    font-size: 1.6rem;
+  }
+
+  .appointments-table {
+    font-size: 0.85rem;
+  }
+
+  .appointments-table td,
+  .appointments-table th {
+    padding: 12px;
+  }
+
+  .appointment-notes {
+    max-width: 100%;
+  }
+}
+</style>

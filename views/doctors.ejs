@@ -1,0 +1,302 @@
+<%- include("partials/header") %>
+<link rel="stylesheet" href="/css/viewd.css">
+<link rel="stylesheet" href="/css/directory.css">
+
+<div class="container doctor-directory">
+  <header class="section-header professional-header">
+    <div class="header-content">
+      <div class="header-badge">
+        <i class="fas fa-user-md"></i>
+        <span>Medical Professionals</span>
+      </div>
+      <h1>Meet Our Expert Doctors</h1>
+      <p class="subtitle">Every specialist shares their expertise, availability, and experience upfront so you can book with confidence.</p>
+      <div class="header-stats">
+        <div class="stat-item">
+          <i class="fas fa-certificate"></i>
+          <span>Certified Specialists</span>
+        </div>
+        <div class="stat-item">
+          <i class="fas fa-clock"></i>
+          <span>24/7 Booking Available</span>
+        </div>
+        <div class="stat-item">
+          <i class="fas fa-shield-alt"></i>
+          <span>Verified Credentials</span>
+        </div>
+      </div>
+    </div>
+    <div class="directory-legend">
+      <span><i class="fas fa-calendar-check"></i> Availability verified</span>
+      <span><i class="fas fa-user-clock"></i> Live slots</span>
+    </div>
+  </header>
+
+  <!-- Search and Filter Section -->
+  <div class="search-filter-section">
+    <form method="GET" action="/doctors" class="search-form" id="searchForm">
+      <div class="search-input-wrapper">
+        <i class="fas fa-search"></i>
+        <input 
+          type="text" 
+          name="search" 
+          id="searchInput"
+          placeholder="Search by name, specialization, or keywords..." 
+          value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+          autocomplete="off"
+        >
+        <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+          <button type="button" class="clear-search" onclick="clearSearch()" title="Clear search">
+            <i class="fas fa-times"></i>
+          </button>
+        <% } %>
+      </div>
+      
+      <div class="filter-controls">
+        <div class="filter-group">
+          <label for="specialization">
+            <i class="fas fa-filter"></i> Specialization
+          </label>
+          <select name="specialization" id="specialization">
+            <option value="all" <%= (typeof selectedSpecialization !== 'undefined' && selectedSpecialization === "all") || (typeof selectedSpecialization === 'undefined') ? "selected" : "" %>>All Specializations</option>
+            <% if (typeof specializations !== 'undefined' && specializations && specializations.length > 0) { %>
+              <% specializations.forEach(spec => { %>
+                <option value="<%= spec %>" <%= (typeof selectedSpecialization !== 'undefined' && selectedSpecialization === spec) ? "selected" : "" %>>
+                  <%= spec %>
+                </option>
+              <% }) %>
+            <% } %>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label for="sort">
+            <i class="fas fa-sort"></i> Sort By
+          </label>
+          <select name="sort" id="sort">
+            <option value="name-asc" <%= (typeof selectedSort !== 'undefined' && selectedSort === "name-asc") || (typeof selectedSort === 'undefined') ? "selected" : "" %>>Name (A-Z)</option>
+            <option value="name-desc" <%= typeof selectedSort !== 'undefined' && selectedSort === "name-desc" ? "selected" : "" %>>Name (Z-A)</option>
+            <option value="experience" <%= typeof selectedSort !== 'undefined' && selectedSort === "experience" ? "selected" : "" %>>Experience</option>
+          </select>
+        </div>
+        
+        <button type="submit" class="btn-search">
+          <i class="fas fa-search"></i> Search
+        </button>
+      </div>
+    </form>
+    
+    <% 
+      const hasSearch = typeof searchQuery !== 'undefined' && searchQuery;
+      const hasSpecializationFilter = typeof selectedSpecialization !== 'undefined' && selectedSpecialization !== "all";
+    %>
+    <% if (hasSearch || hasSpecializationFilter) { %>
+      <div class="search-results-info">
+        <span>
+          <i class="fas fa-info-circle"></i>
+          Found <strong><%= typeof doctors !== 'undefined' ? doctors.length : 0 %></strong> doctor<%= (typeof doctors !== 'undefined' && doctors.length !== 1) ? "s" : "" %>
+          <% if (hasSearch) { %>
+            matching "<strong><%= searchQuery %></strong>"
+          <% } %>
+          <% if (hasSpecializationFilter) { %>
+            in <strong><%= selectedSpecialization %></strong>
+          <% } %>
+        </span>
+        <a href="/doctors" class="clear-filters">
+          <i class="fas fa-times"></i> Clear all filters
+        </a>
+      </div>
+    <% } %>
+  </div>
+
+  <% if(typeof doctors !== 'undefined' && doctors.length === 0){ %>
+    <div class="empty-state">
+      <i class="fas fa-user-md fa-4x"></i>
+      <h3><% if (hasSearch || hasSpecializationFilter) { %>
+        No Doctors Found
+      <% } else { %>
+        No Doctors Available
+      <% } %></h3>
+      <p>
+        <% if (hasSearch || hasSpecializationFilter) { %>
+          No doctors match your search criteria. Try adjusting your filters or search terms.
+        <% } else { %>
+          There are no doctors registered at the moment. Please check back later.
+        <% } %>
+      </p>
+      <% if (hasSearch || hasSpecializationFilter) { %>
+        <a href="/doctors" class="btn btn-gradient">
+          <i class="fas fa-redo"></i> Show All Doctors
+        </a>
+      <% } %>
+    </div>
+  <% } else if(typeof doctors !== 'undefined' && doctors.length > 0) { %>
+    <div class="doctor-grid">
+      <% doctors.forEach(doctor => { %>
+        <article class="doctor-card animate-fade">
+          <div class="doctor-card__profile">
+            <div class="doctor-avatar">
+              <% 
+                // Generate initials and color index for avatar
+                let initials = '';
+                let colorIndex = 0;
+                const nameParts = doctor.name.trim().split(' ').filter(part => part.length > 0);
+                
+                if (nameParts.length >= 2) {
+                  initials = (nameParts[0][0] + nameParts[nameParts.length - 1][0]).toUpperCase();
+                } else if (nameParts.length === 1 && nameParts[0].length >= 2) {
+                  initials = nameParts[0].substring(0, 2).toUpperCase();
+                } else {
+                  initials = 'DR';
+                }
+                
+                // Generate color index based on name hash (0-7)
+                colorIndex = doctor.name.length % 8;
+              %>
+              <% if (doctor.image && doctor.image.trim()) { %>
+                <img src="<%= doctor.image %>" alt="Dr. <%= doctor.name %> photo" class="avatar-img" onerror="handleAvatarError(this)">
+                <div class="avatar-initials avatar-color-<%= colorIndex %>" style="display: none;">
+                  <%= initials %>
+                </div>
+              <% } else { %>
+                <div class="avatar-initials avatar-color-<%= colorIndex %>">
+                  <%= initials %>
+                </div>
+              <% } %>
+            </div>
+            <div class="doctor-info">
+              <div class="specialization-badge">
+                <i class="fas fa-stethoscope"></i>
+                <span><%= doctor.specialization || "General Practitioner" %></span>
+              </div>
+              <h3 class="doctor-name">Dr. <%= doctor.name %></h3>
+              <div class="doctor-meta">
+                <div class="meta-item">
+                  <i class="fas fa-briefcase"></i>
+                  <span><%= doctor.experience || "Not specified" %></span>
+                </div>
+              </div>
+              <% if (doctor.bio) { %>
+                <p class="doctor-bio"><%= doctor.bio %></p>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="doctor-card__details">
+            <div>
+              <p class="detail-label"><i class="fas fa-calendar-alt"></i> Available Days</p>
+              <% if (doctor.availability?.days?.length) { %>
+                <p class="detail-value">
+                  <%= doctor.availability.days.map(day => day.charAt(0).toUpperCase() + day.slice(1)).join(", ") %>
+                </p>
+              <% } else { %>
+                <p class="detail-value muted">Doctor manages slots manually</p>
+              <% } %>
+            </div>
+            <div>
+              <p class="detail-label"><i class="fas fa-clock"></i> Time Slots</p>
+              <% if (doctor.availability?.timeSlots?.length) { %>
+                <div class="timeslots">
+                  <% doctor.availability.timeSlots.forEach(slot => { %>
+                    <span><%= slot %></span>
+                  <% }) %>
+                </div>
+              <% } else { %>
+                <p class="detail-value muted">Available upon request</p>
+              <% } %>
+            </div>
+          </div>
+
+          <footer class="doctor-card__actions">
+            <div class="contact-info">
+              <p class="detail-label"><i class="fas fa-envelope"></i> Contact</p>
+              <p class="detail-value"><%= doctor.user?.email || "Email not shared" %></p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <a href="/appointments/book?doctor=<%= doctor._id %>" class="btn btn-gradient">
+                <i class="fas fa-calendar-check"></i> Book Appointment
+              </a>
+              <a href="/ratings/doctor/<%= doctor._id %>" class="btn btn-outline">
+                <i class="fas fa-star"></i> View Ratings
+              </a>
+            </div>
+          </footer>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+<script>
+  // Handle avatar image errors - show initials instead
+  function handleAvatarError(img) {
+    img.style.display = 'none';
+    const initialsDiv = img.nextElementSibling;
+    if (initialsDiv && initialsDiv.classList.contains('avatar-initials')) {
+      initialsDiv.style.display = 'flex';
+    }
+  }
+
+  // Search form functionality
+  const searchForm = document.getElementById('searchForm');
+  const searchInput = document.getElementById('searchInput');
+  const specializationSelect = document.getElementById('specialization');
+  const sortSelect = document.getElementById('sort');
+  
+  // Submit form when filters change
+  if (specializationSelect) {
+    specializationSelect.addEventListener('change', function() {
+      searchForm.submit();
+    });
+  }
+  
+  if (sortSelect) {
+    sortSelect.addEventListener('change', function() {
+      searchForm.submit();
+    });
+  }
+  
+  // Submit on Enter key in search input
+  if (searchInput) {
+    searchInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        searchForm.submit();
+      }
+    });
+  }
+  
+  // Clear search function
+  function clearSearch() {
+    if (searchInput) {
+      searchInput.value = '';
+    }
+    
+    // Submit form without search parameter but keep other filters
+    if (searchForm) {
+      const specialization = specializationSelect ? specializationSelect.value : 'all';
+      const sort = sortSelect ? sortSelect.value : 'name-asc';
+      const url = new URL(window.location.origin + '/doctors');
+      if (specialization !== 'all') {
+        url.searchParams.set('specialization', specialization);
+      }
+      if (sort !== 'name-asc') {
+        url.searchParams.set('sort', sort);
+      }
+      window.location.href = url.toString();
+    }
+  }
+  
+  // Add loading state when form is submitted
+  if (searchForm) {
+    searchForm.addEventListener('submit', function() {
+      const submitBtn = this.querySelector('.btn-search');
+      if (submitBtn) {
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
+        submitBtn.disabled = true;
+      }
+    });
+  }
+</script>
+
+<%- include("partials/footer") %>
